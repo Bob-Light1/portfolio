@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portfolio — Bob Guiogna
 
-## Getting Started
+Portfolio web international, bilingue (FR/EN), de Bob Guiogna — Ingénieur Logiciel
+Full-Stack & Stratège Marketing (Yaoundé, Cameroun).
 
-First, run the development server:
+Construit avec **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS 4**,
+**motion** (animations), **next-themes** (clair/sombre) et un i18n maison léger.
+
+Le document de conception complet est dans [`DOCUMENT_DE_CONCEPTION.md`](./DOCUMENT_DE_CONCEPTION.md).
+
+## Démarrage
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev      # développement → http://localhost:3000 (redirige vers /fr)
+npm run build    # build de production
+npm run start    # serveur de production
+npm run lint     # ESLint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/
+│   ├── [locale]/                # pages localisées (fr | en)
+│   │   ├── layout.tsx           # <html>, fonts, thème, nav, footer, metadata, hreflang
+│   │   ├── page.tsx             # page d'accueil (assemble les sections) + JSON-LD
+│   │   └── projets/[slug]/      # page détail projet (vidéo, problème/solution, stack)
+│   ├── globals.css              # design tokens (clair/sombre) + utilitaires
+│   ├── sitemap.ts / robots.ts   # SEO
+│   └── favicon.ico
+├── proxy.ts                     # ex-"middleware" (Next 16) — détection & routing de locale
+├── i18n/
+│   ├── config.ts                # locales, helper pick()
+│   └── dictionaries.ts          # libellés d'interface FR/EN
+├── content/                     # DONNÉES ÉDITABLES (bilingues {fr,en})
+│   ├── profile.ts               # nom, contact, accroche, bio, chiffres clés
+│   ├── services.ts              # 6 services
+│   ├── projects.ts              # projets (vidéo, lien live, stack…)
+│   ├── skills.ts                # compétences & outils
+│   ├── collaborations.ts        # Global SprachInstitut, Fonction Publique, JEDBY, King City
+│   ├── vision.ts                # vision personnelle + projets de création (QIT…)
+│   └── testimonials.ts          # témoignages (À REMPLACER par de vrais avis)
+└── components/                  # layout/, sections/, ui/, providers/
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Personnaliser le contenu
 
-## Learn More
+Tout le contenu vit dans `src/content/` en bilingue `{ fr, en }`. Points à compléter :
 
-To learn more about Next.js, take a look at the following resources:
+- **`profile.ts`** : `github`, `linkedin`, `cvUrl` (placez votre CV dans `public/cv-bob-guiogna.pdf`).
+- **`projects.ts`** : pour chaque projet, renseignez :
+  - `videoUrl` → URL d'intégration YouTube/Vimeo (`https://www.youtube.com/embed/XXXX`)
+    ou un MP4 dans `public/` (`/demos/mezik.mp4`). Tant que vide → « Démo bientôt disponible ».
+  - `liveUrl` → lien direct vers le projet en production.
+  - `githubUrl`, `downloadUrl` (optionnels).
+  - `coverImage` → vraie capture de couverture (voir « Images » ci-dessous).
+  - `screenshots` → tableau d'images pour la galerie de la page détail.
+- **`testimonials.ts`** : remplacez les avis (placeholders) par de vrais témoignages clients.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Images / captures
+Les vignettes projet utilisent un dégradé de marque par défaut (aucune image cassée).
+Pour une vraie capture, déposez l'image dans `public/projects/` et renseignez
+`coverImage: "/projects/mon-projet.png"` dans `src/content/projects.ts`. Idem pour
+`screenshots` (galerie). `next/image` optimise automatiquement (WebP/AVIF).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Déjà intégrées (captures réelles générées depuis vos apps) :
+- `partner` → `public/projects/portail-partenaire.png` + `…-quiz.png`
+- `university` (ERP) → `public/projects/erp-universitaire.png`
 
-## Deploy on Vercel
+Pour les **vidéos de démo**, renseignez `videoUrl` (URL d'intégration YouTube/Vimeo
+`https://www.youtube.com/embed/XXXX`, ou un MP4 dans `public/demos/…`). Tant que vide,
+le bouton affiche « Démo bientôt disponible ».
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## i18n
+- Locales dans `src/i18n/config.ts`. Le `proxy.ts` redirige `/` vers la langue détectée.
+- Libellés d'interface dans `src/i18n/dictionaries.ts` (gardez les clés FR et EN alignées).
+- Contenu dynamique via `pick(obj, locale)`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Déploiement (Vercel)
+1. `git init && git add . && git commit -m "feat: portfolio"` puis push sur GitHub.
+2. Importez le dépôt sur [vercel.com](https://vercel.com) — détection Next.js automatique.
+3. Variable d'env (optionnelle) : `NEXT_PUBLIC_SITE_URL` = votre URL finale
+   (utilisée par les metadata, hreflang, sitemap, OG). Voir `.env.example`.
+4. Déployez. HTTPS et CDN mondial inclus.
+
+## Formulaire de contact
+Le formulaire poste vers la route serveur `src/app/api/contact/route.ts`, qui envoie
+réellement le message si vous configurez **une** des options (voir `.env.example`) :
+
+- **Resend** (`RESEND_API_KEY` + `CONTACT_FROM_EMAIL` sur un domaine vérifié) — recommandé.
+- **Formspree** (`FORMSPREE_ENDPOINT`) — le plus simple, sans domaine.
+
+Si rien n'est configuré, le formulaire **ouvre automatiquement le client mail** de
+l'utilisateur (repli, fonctionne partout). Un champ honeypot bloque les bots.
